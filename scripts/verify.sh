@@ -26,9 +26,15 @@ case "$phase" in
       '.[0].body | contains($marker)' <<< "$pr_json" >/dev/null
     jq -e '
       .[0].body as $body
+      | ($body | split("\n")) as $rows
       | ($body | contains("| Dependency | Update | Type | Links |"))
         and ($body | contains("OneScript: `2.2.0`"))
-        and ($body | contains("hub.oscript.io/pools/default/packages/"))
+        and any($rows[]; startswith("| [semver](https://github.com/oscript-library/semver) |"))
+        and any($rows[];
+          startswith("| engine-config |")
+          and contains("[Hub](https://hub.oscript.io/pools/default/packages/engine-config)")
+          and (contains("https://github.com/oscript-library/engine-config") | not)
+        )
         and (($body | split("<details>") | length) == ($body | split("</details>") | length))
     ' <<< "$pr_json" >/dev/null
     jq -e \
