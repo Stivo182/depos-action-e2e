@@ -35,6 +35,10 @@ case "$phase" in
           and contains("[Hub](https://hub.oscript.io/pools/default/packages/engine-config)")
           and (contains("https://github.com/oscript-library/engine-config") | not)
         )
+        and any($rows[];
+          startswith("| [entity](https://github.com/nixel2007/entity) | `5.4.0.2` → `")
+          and contains("[Hub](https://hub.oscript.io/pools/default/packages/entity)")
+        )
         and (($body | split("<details>") | length) == ($body | split("</details>") | length))
     ' <<< "$pr_json" >/dev/null
     jq -e \
